@@ -25,12 +25,18 @@ public class FreeGameView : MonoBehaviour
     [SerializeField] private float transitionFallbackDuration = 0f;
 
     [Header("Background")]
-    [Tooltip("The one background Image (MainCanvas/BG). Its sprite is swapped between the two below — no second object.")]
+    [Tooltip("The landscape background Image (MainCanvas/BG). Its sprite is swapped between the two below.")]
     [SerializeField] private Image background;
     [Tooltip("The base game's background. Empty: whatever sprite the background Image has in the scene.")]
     [SerializeField] private Sprite baseGameBackgroundSprite;
     [Tooltip("The free games' background. Empty: the background is left as it is.")]
     [SerializeField] private Sprite freeGamesBackgroundSprite;
+    [Tooltip("The portrait background Image (MainCanvas/BG/PortraitIMG), which OrientationChange shows over the one above on a tall screen. Its sprite is swapped the same way, whichever layout is showing.")]
+    [SerializeField] private Image portraitBackground;
+    [Tooltip("The base game's portrait background. Empty: whatever sprite the portrait Image has in the scene.")]
+    [SerializeField] private Sprite baseGamePortraitBackgroundSprite;
+    [Tooltip("The free games' portrait background. Empty: the portrait background is left as it is.")]
+    [SerializeField] private Sprite freeGamesPortraitBackgroundSprite;
 
     [Header("Top panel")]
     [Tooltip("The panel above the slot machine. On for the whole bonus, off in the base game.")]
@@ -220,16 +226,24 @@ public class FreeGameView : MonoBehaviour
 
     #region Helpers
 
-    // The background's sprite, swapped (§4, §8). The base sprite is read off the Image the first time
-    // when none is set, so the scene's own background is what comes back after the bonus.
+    // The background's sprite, swapped (§4, §8), on the landscape and the portrait Image alike — both
+    // are kept on the right sprite, so turning the phone mid-bonus shows the right one at once.
     private void SwapBackground(bool freeGames)
     {
-        if (background == null) return;
+        SwapSprite(background, ref baseGameBackgroundSprite, freeGamesBackgroundSprite, freeGames);
+        SwapSprite(portraitBackground, ref baseGamePortraitBackgroundSprite, freeGamesPortraitBackgroundSprite, freeGames);
+    }
 
-        if (baseGameBackgroundSprite == null) baseGameBackgroundSprite = background.sprite;
+    // One Image's swap. The base sprite is read off the Image the first time when none is set, so the
+    // scene's own background is what comes back after the bonus.
+    private static void SwapSprite(Image image, ref Sprite baseSprite, Sprite freeSprite, bool freeGames)
+    {
+        if (image == null) return;
 
-        Sprite sprite = freeGames ? freeGamesBackgroundSprite : baseGameBackgroundSprite;
-        if (sprite != null) background.sprite = sprite;
+        if (baseSprite == null) baseSprite = image.sprite;
+
+        Sprite sprite = freeGames ? freeSprite : baseSprite;
+        if (sprite != null) image.sprite = sprite;
     }
 
     // Exactly one of the top panel's states on (or none, for null).
